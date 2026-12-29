@@ -633,6 +633,7 @@ cache or an invalidation endpoint the writers call.
 | `make e2e` (`e2e-signin`, `e2e-portal`) | sign-up, sign-in, restart, ended session and sign-out through pacod-id, then the portal, on the running stack (dev and stage: it reads pacod-mailpit; restarts `cms-studio`) |
 | `make destroy` | stop and delete every volume (`CONFIRM=<env>` outside dev) |
 | `make it` | the integration tests, against MongoDB in a Testcontainers container (Docker) |
+| `make deploy-check` | the workflows, scripts, compose files and Caddyfiles, checked without a `.env` and without starting anything; run it after changing one |
 
 The public site's own JSON endpoints live under `/web/v1/**`; they are unauthenticated, read-only
 and scoped to the website the host names.

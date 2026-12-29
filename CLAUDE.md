@@ -39,6 +39,9 @@ make build              # ./mvnw clean install -Dmaven.test.skip
 make verify             # brand check, then the full build with unit tests — run before committing
 make test               # unit tests only
 make it                 # integration tests (*IT) on Testcontainers — needs Docker
+make deploy-check       # workflows, scripts, compose files for every ENV, Caddyfiles — Docker only, reads no .env
+make start-check        # both images build, start on MongoDB and serve the demo websites, without pacod-id (dev)
+make audit              # published advisories against the libraries that ship (SBOM from Maven, OSV)
 
 make init               # once per machine: .env with ENV=dev and fresh secrets (stage/prod: ENV=… STUDIO_HOST=… ID_HOST=… SITE_DOMAIN=… EMAIL=…)
 make up                 # check, network, images, the whole stack, wait, provisioner, addresses
@@ -2656,6 +2659,27 @@ stops it after each class while Spring keeps the cached context pointed at it); 
 `jdk.httpclient.allowRestrictedHeaders=host`**, or it refuses the `Host` header. The base re-enables
 `app.metrics.enabled`, parks the scheduled flush, and sets the studio's origin and a preview
 secret.
+
+## Continuous integration
+
+`.github/workflows/`: `ci.yml` (`make verify`, `make it`, `make deploy-check`, `make start-check` as
+four parallel jobs), `e2e.yml` (`make up`, `make smoke`, `make e2e` with pacod-id built from its
+`main`) and `audit.yml` (`make audit`). **Every check is a make target**, so what fails there runs the
+same way here; no job holds a secret. A push to `ci/<anything>` checks a branch.
+
+- **Every job that starts MongoDB runs on `ubuntu-22.04`**: `ubuntu-24.04`'s runners have kernel
+  7.0.0, on which MongoDB 8 refuses to start (`cms-mongo` in `docker-compose.yml`). GitHub removes
+  22.04 on 17 April 2027; `ci.yml`'s header says what to look at before moving them.
+- **On Linux the bind mounts must exist and be writable by the image's user**: Docker creates a
+  missing `.data/logs` or `.data/storage` as root. The workflows make them first; macOS hides it.
+- **`scripts/deploy-check.sh` runs compose under `env -i`**: make exports the dev preset, and
+  compose prefers its shell environment to its env files, so stage and prod would be checked with
+  dev's values. A new `${KEY:?…}` in compose needs nothing there: the stand-ins are read from it.
+- **`make audit` scans what Maven resolves** (CycloneDX, version from Boot's BOM), as there is no lock
+  file. It is apart from `ci.yml`: an advisory turns it red without a commit.
+- **The brand check skips itself there**, and its list must not become a secret: it prints the
+  lines it matches, and the logs are public.
+- Actions are pinned to commits; `dependabot.yml` proposes newer ones monthly.
 
 ## Configuration
 
