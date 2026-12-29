@@ -393,6 +393,12 @@ an interval of its own that replaces the environment's until you choose "Use the
 | `make smoke-tls` | each host's certificate, and whether it verifies | ✓ (local CA: "not trusted") | ✓ | ✓ |
 | `make e2e` | sign-up, sign-in, the portal (organisation, website, invited editor, deletion) end to end | ✓ | ✓ (needs pacod-mailpit) | — (creates accounts) |
 | `make test`, `make verify`, `make it` | the code's tests: unit; unit after the brand check (`make brand-check`, a private deny-list of words kept outside the repository); integration (Docker) | any machine with a JDK | | |
+| `make deploy-check` | the workflows, scripts, compose files (every environment) and Caddyfiles are valid; reads no `.env`, starts nothing | any machine with Docker | | |
+| `make start-check` | both images build, run unprivileged, start on MongoDB and serve the demo websites, without pacod-id | ✓ | — | — |
+| `make audit` | no published advisory names a library the applications ship | any machine with a JDK and Docker | | |
+
+GitHub runs all of these on dev's settings, but for `make smoke-tls` (README.md, "Continuous
+integration").
 
 **`make smoke`** probes by name, through `SMOKE_HOST` (localhost): HTTP on dev, HTTPS on stage and
 prod. It checks every redirect's target as well as its code: a redirect that loses the port is

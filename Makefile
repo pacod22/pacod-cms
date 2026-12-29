@@ -66,6 +66,8 @@ PACOD_GW_LITE_IMAGE ?= pacod-gw-lite:dev
 PACOD_GW_MOCK_IMAGE ?= pacod-gw-mock:dev
 # The Node that runs the provisioner script when this machine has none on its PATH (make id-provisioner).
 NODE_IMAGE ?= node:24.21.0-alpine3.24
+# make audit's scanner.
+OSV_IMAGE ?= ghcr.io/google/osv-scanner:v2.8.1
 JAVA_HOME ?= $(shell /usr/libexec/java_home -v 25 2>/dev/null || echo /Library/Java/JavaVirtualMachines/jdk-25.jdk/Contents/Home)
 MVN := JAVA_HOME=$(JAVA_HOME) PATH=$(JAVA_HOME)/bin:$$PATH ./mvnw
 
@@ -281,7 +283,7 @@ destroy: ## Stop and DELETE every volume: content, accounts, certificates. Outsi
 	$(COMPOSE) down -v
 
 ##@ Build and test
-.PHONY: build test verify it brand-check clean
+.PHONY: build test verify it brand-check deploy-check start-check audit clean
 build: ## Compile and package every module (no tests)
 	$(MVN) clean install -Dmaven.test.skip
 
@@ -296,6 +298,34 @@ it: ## Integration tests (*IT) against a MongoDB container -- needs Docker
 
 brand-check: ## Refuse any file carrying a word from a private deny-list (.local/brand-tokens.txt; skipped without it)
 	@./scripts/brand-check.sh
+
+deploy-check: ## Workflows, scripts, compose files for every ENV, Caddyfiles -- needs Docker, reads no .env
+	@./scripts/deploy-check.sh
+
+# Without pacod-id, so it needs no other repository: the studio is healthy before pacod-id answers
+# (its screens are 503 meanwhile). A demo website's articles are written last, so /article/1 says
+# that all of its content arrived. Signing in is make e2e's.
+START_CHECK_HOSTS := demo.localhost minimal.localhost space.localhost
+start-check: network ## Both images build, run unprivileged, start on MongoDB and serve the demo websites (dev, after make init)
+	@test "$(ENV)" = dev || { echo "start-check asks for the demo websites at their dev hosts: ENV=dev only"; exit 1; }
+	$(COMPOSE) up -d --build --wait cms-mongo cms-site cms-studio
+	@for name in cms-site cms-studio; do \
+		user=$$(docker inspect -f '{{.Config.User}}' $$name) || exit 1; \
+		case "$$user" in ""|0|0:*|root|root:*) echo "$$name runs as root" >&2; exit 1;; esac; \
+		echo "$$name runs as $$user"; \
+	done
+	@for host in $(START_CHECK_HOSTS); do \
+		curl -fsS -o /dev/null --retry 60 --retry-delay 2 --retry-all-errors --max-time 20 \
+			-H "Host: $$host" "http://localhost:$(WEB_PORT)/article/1" || { echo "$$host has no demo content"; exit 1; }; \
+		echo "$$host serves its demo content"; \
+	done
+
+# Maven has no lock file, so the list is what Maven resolves: every library the two applications
+# ship, transitive ones included, the tests' left out. The vendored TinyMCE and Prism are not on it
+# (their VENDORED.md names the version).
+audit: ## Published advisories (OSV) against the libraries both applications ship -- needs Docker
+	$(MVN) -q org.cyclonedx:cyclonedx-maven-plugin:makeAggregateBom -DincludeTestScope=false -DoutputFormat=json
+	docker run --rm -v "$(CURDIR)/target/bom.json:/bom.json:ro" $(OSV_IMAGE) scan source -L /bom.json
 
 clean: ## Remove Maven's build output
 	$(MVN) clean

@@ -21,7 +21,7 @@ case "$ENV_NAME" in
   *) echo "usage: make init [ENV=dev|stage|prod] [STUDIO_HOST=…] [ID_HOST=…] [SITE_DOMAIN=…] [EMAIL=…]" >&2; exit 2 ;;
 esac
 
-STUDIO_HOST_ARG= ID_HOST_ARG= SITE_DOMAIN_ARG= EMAIL_ARG=
+STUDIO_HOST_ARG='' ID_HOST_ARG='' SITE_DOMAIN_ARG='' EMAIL_ARG=''
 for arg in "$@"; do
   case "$arg" in
     STUDIO_HOST=*) STUDIO_HOST_ARG=${arg#*=} ;;

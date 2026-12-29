@@ -1,0 +1,45 @@
+name: Dependency audit
+
+# Published advisories against the libraries the applications ship. Apart from ci.yml, because an
+# advisory appears without a change to this repository: red here means "update a dependency", not
+# "the last change broke something".
+
+on:
+  schedule:
+    - cron: "37 4 * * 1"
+  push:
+    branches: [main, "ci/**"]
+    paths: &paths
+      - pom.xml
+      - "*/pom.xml"
+      - .github/workflows/audit.yml
+  pull_request:
+    paths: *paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: audit-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  MAVEN_ARGS: --batch-mode --no-transfer-progress
+
+jobs:
+  maven:
+    name: Java libraries (OSV)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Without the Maven cache: its key is ci.yml's too, and what this job downloads is too little
+      # for the builds there.
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "25"
+      - run: make audit

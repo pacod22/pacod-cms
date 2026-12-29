@@ -361,6 +361,21 @@ committing. The brand check (`scripts/brand-check.sh`) refuses any text file car
 private deny-list kept outside the repository (`.local/brand-tokens.txt`, git-ignored) — names that
 must never be published, for example. Without the list it is skipped and says so.
 
+### Continuous integration
+
+GitHub runs the same make targets (`.github/workflows/`):
+
+| Workflow | When | What |
+|---|---|---|
+| **CI** (`ci.yml`) | every push to `main` or `ci/<anything>`, and every pull request | `make verify`, `make it`, `make deploy-check` and `make start-check`, side by side |
+| **End to end** (`e2e.yml`) | every push to `main` or `ci/<anything>`, and weekly | the whole development stack with the newest pacod-id: `make up`, `make smoke`, `make e2e` |
+| **Dependency audit** (`audit.yml`) | when a `pom.xml` changes, and weekly | `make audit`: published advisories against the libraries the applications ship |
+
+`make deploy-check` reads what no Java test does: the workflows, the shell, Node and browser scripts,
+the compose files for every environment, the Caddyfiles. `make start-check` builds both images and
+starts them on MongoDB, without pacod-id, until the demo websites answer. The brand check skips
+itself on GitHub: its list is private, and so are the lines it would print.
+
 ## Configuration
 
 Profiles are `dev` (plain HTTP) and `prod` (expects a TLS keystore unless Caddy terminates TLS, as it

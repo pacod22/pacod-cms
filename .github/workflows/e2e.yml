@@ -1,0 +1,59 @@
+name: End to end
+
+# The whole development stack behind Caddy, `make smoke`, and `make e2e`: signing up and in through
+# pacod-id, an organisation, a website, an invited editor, deleting them. Apart from ci.yml, because
+# pacod-id is built from the newest commit of its own repository: red here may mean that a change
+# there broke the studio, so it does not hold up a pull request.
+
+on:
+  push:
+    branches: [main, "ci/**"]
+  schedule:
+    - cron: "7 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  stack:
+    name: Development stack, smoke test, sign-in and portal
+    # MongoDB 8 does not start on the kernel of ubuntu-24.04's runners; see ci.yml.
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: pacod-cms
+    steps:
+      # Side by side, as the Makefile looks for pacod-id's sources (PACOD_ID_SRC, ../pacod-id).
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          path: pacod-cms
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          repository: pacod22/pacod-id
+          path: pacod-id
+      # Without the mock AI gateway: no check here calls it, and its image is another long Rust build.
+      - name: Settings with secrets of this run's own
+        run: |
+          make init
+          echo "COMPOSE_PROFILES=mailpit" >> .env
+      # On Linux, Docker creates a missing bind mount as root, where the images' user cannot write.
+      - name: Folders the applications write to
+        run: mkdir -p .data/logs .data/storage && chmod 777 .data/logs .data/storage
+      # curl resolves *.localhost by itself; Node asks the system.
+      - name: The stack's hosts
+        run: echo "127.0.0.1 studio.localhost id.localhost demo.localhost" | sudo tee -a /etc/hosts
+      - name: Build the images and start the stack
+        run: make up
+      - run: make smoke
+      - run: make e2e
+      - name: Logs
+        if: failure()
+        run: for name in $(docker ps -a --format '{{.Names}}'); do echo "== $name"; docker logs --tail 200 "$name" 2>&1; done

@@ -8,7 +8,7 @@
 # make uses itself -- the value make computed (a command-line override, a derived origin), which
 # make exports. Secrets come from the files only: make never exports them.
 set -uo pipefail
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/.." || exit 1
 
 ENV_NAME=${1:-dev}
 FILES=("env/$ENV_NAME.env" .env .env-local)
