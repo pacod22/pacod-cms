@@ -332,7 +332,7 @@ Running an application directly needs a MongoDB, and the site serves only websit
 created. With the compose stack's MongoDB up and the demo website created:
 
 ```bash
-MONGO_PASSWORD=… java -jar pacod-cms-site/target/pacod-cms-site-0.0.1-SNAPSHOT.jar \
+MONGO_PASSWORD=… java -jar pacod-cms-site/target/pacod-cms-site-0.6.0.jar \
   --spring.profiles.active=dev \
   --spring.mongodb.host=localhost --spring.mongodb.port=27017
 ```

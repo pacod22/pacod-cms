@@ -6,13 +6,13 @@
     <parent>
         <groupId>io.pacod</groupId>
         <artifactId>pacod-cms</artifactId>
-        <version>0.0.1-SNAPSHOT</version>
+        <version>0.6.0</version>
     </parent>
 
 
     <groupId>io.pacod</groupId>
     <artifactId>pacod-cms-core</artifactId>
-    <version>0.0.1-SNAPSHOT</version>
+    <version>0.6.0</version>
     <name>pacod-cms-core</name>
     <description>Documents, repositories and services shared by the pacod-cms applications</description>
 

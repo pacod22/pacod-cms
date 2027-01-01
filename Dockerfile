@@ -47,7 +47,7 @@ ARG MODULE=pacod-cms-site
 # -Dmaven.test.skip, not -DskipTests: on Spring Boot 4.1 the latter does not skip AOT.
 RUN --mount=type=cache,target=/root/.m2 \
     ./mvnw -B package -Dmaven.test.skip -pl "${MODULE}" -am \
- && cp "${MODULE}/target/${MODULE}-0.0.1-SNAPSHOT.jar" /src/app.jar
+ && cp "${MODULE}/target/${MODULE}-0.6.0.jar" /src/app.jar
 
 # ---------------------------------------------------------------- runtime stage
 FROM eclipse-temurin:25-jre-alpine@sha256:69c2a26e9894016e274c880fa542956d005b3755f84db765145185e87405bd89 AS runtime
