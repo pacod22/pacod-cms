@@ -367,8 +367,8 @@ GitHub runs the same make targets (`.github/workflows/`):
 
 | Workflow | When | What |
 |---|---|---|
-| **CI** (`ci.yml`) | every push to `main` or `ci/<anything>`, and every pull request | `make verify`, `make it`, `make deploy-check` and `make start-check`, side by side |
-| **End to end** (`e2e.yml`) | every push to `main` or `ci/<anything>`, and weekly | the whole development stack with the newest pacod-id: `make up`, `make smoke`, `make e2e` |
+| **CI** (`ci.yml`) | every push to `main`, `development` or `ci/<anything>`, and every pull request | `make verify`, `make it`, `make deploy-check` and `make start-check`, side by side |
+| **End to end** (`e2e.yml`) | every push to `main`, `development` or `ci/<anything>`, and weekly | the whole development stack with the newest pacod-id (its `development` for a push to `development`, else its `main`): `make up`, `make smoke`, `make e2e` |
 | **Dependency audit** (`audit.yml`) | when a `pom.xml` changes, and weekly | `make audit`: published advisories against the libraries the applications ship |
 
 `make deploy-check` reads what no Java test does: the workflows, the shell, Node and browser scripts,

@@ -2,12 +2,13 @@ name: End to end
 
 # The whole development stack behind Caddy, `make smoke`, and `make e2e`: signing up and in through
 # pacod-id, an organisation, a website, an invited editor, deleting them. Apart from ci.yml, because
-# pacod-id is built from the newest commit of its own repository: red here may mean that a change
-# there broke the studio, so it does not hold up a pull request.
+# pacod-id is built from the newest commit of its own repository, of development there for a push to
+# development here: red here may mean that a change there broke the studio, so it does not hold up a
+# pull request.
 
 on:
   push:
-    branches: [main, "ci/**"]
+    branches: [main, development, "ci/**"]
   schedule:
     - cron: "7 5 * * 1"
   workflow_dispatch:
@@ -38,6 +39,8 @@ jobs:
         with:
           persist-credentials: false
           repository: pacod22/pacod-id
+          # New work is tested with new work: both on development until the next release.
+          ref: ${{ github.ref_name == 'development' && 'development' || 'main' }}
           path: pacod-id
       # Without the mock AI gateway: no check here calls it, and its image is another long Rust build.
       - name: Settings with secrets of this run's own

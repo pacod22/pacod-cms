@@ -2664,7 +2664,7 @@ secret.
 
 `.github/workflows/`: `ci.yml` (`make verify`, `make it`, `make deploy-check`, `make start-check` as
 four parallel jobs), `e2e.yml` (`make up`, `make smoke`, `make e2e` with pacod-id built from its
-`main`) and `audit.yml` (`make audit`). **Every check is a make target**, so what fails there runs the
+`main`, or from its `development` for a push to `development`) and `audit.yml` (`make audit`). **Every check is a make target**, so what fails there runs the
 same way here; no job holds a secret. A push to `ci/<anything>` checks a branch.
 
 - **Every job that starts MongoDB runs on `ubuntu-22.04`**: `ubuntu-24.04`'s runners have kernel
