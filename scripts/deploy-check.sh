@@ -8,9 +8,9 @@
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1
 
-ACTIONLINT_IMAGE=rhysd/actionlint:1.7.12
-SHELLCHECK_IMAGE=koalaman/shellcheck:v0.11.0
-NODE_IMAGE=${NODE_IMAGE:-node:24.21.0-alpine3.24}
+ACTIONLINT_IMAGE=rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667
+SHELLCHECK_IMAGE=koalaman/shellcheck:v0.11.0@sha256:61862eba1fcf09a484ebcc6feea46f1782532571a34ed51fedf90dd25f925a8d
+NODE_IMAGE=${NODE_IMAGE:-node:24.21.0-alpine3.24@sha256:ebfe2f90462722a7a4de65e91990e97fe0d401c70e0e762c5b53302f905ec1c1}
 CADDY_IMAGE=$(grep -oE 'caddy:[0-9][^ ]*' docker-compose.standalone.yml | head -n 1)
 
 failed=0

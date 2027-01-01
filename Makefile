@@ -65,9 +65,9 @@ PACOD_GW_SRC ?= ../pacod-gw
 PACOD_GW_LITE_IMAGE ?= pacod-gw-lite:dev
 PACOD_GW_MOCK_IMAGE ?= pacod-gw-mock:dev
 # The Node that runs the provisioner script when this machine has none on its PATH (make id-provisioner).
-NODE_IMAGE ?= node:24.21.0-alpine3.24
+NODE_IMAGE ?= node:24.21.0-alpine3.24@sha256:ebfe2f90462722a7a4de65e91990e97fe0d401c70e0e762c5b53302f905ec1c1
 # make audit's scanner.
-OSV_IMAGE ?= ghcr.io/google/osv-scanner:v2.8.1
+OSV_IMAGE ?= ghcr.io/google/osv-scanner:v2.8.1@sha256:d643fe87a1690564aad3675d994a2b602b03ac8284f54ee832b2222d0c0c2612
 JAVA_HOME ?= $(shell /usr/libexec/java_home -v 25 2>/dev/null || echo /Library/Java/JavaVirtualMachines/jdk-25.jdk/Contents/Home)
 MVN := JAVA_HOME=$(JAVA_HOME) PATH=$(JAVA_HOME)/bin:$$PATH ./mvnw
 

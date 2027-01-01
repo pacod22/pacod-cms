@@ -20,7 +20,7 @@
 
 # ---------------------------------------------------------------- build stage
 # Not Alpine: the Maven wrapper downloads its distribution and needs a full curl/tar.
-FROM eclipse-temurin:25-jdk AS build
+FROM eclipse-temurin:25-jdk@sha256:a3004be8af9de358fb952d3535a3c3475d16d32430b9dff29f91a6fb8f9c8677 AS build
 
 WORKDIR /src
 
@@ -50,7 +50,7 @@ RUN --mount=type=cache,target=/root/.m2 \
  && cp "${MODULE}/target/${MODULE}-0.0.1-SNAPSHOT.jar" /src/app.jar
 
 # ---------------------------------------------------------------- runtime stage
-FROM eclipse-temurin:25-jre-alpine AS runtime
+FROM eclipse-temurin:25-jre-alpine@sha256:69c2a26e9894016e274c880fa542956d005b3755f84db765145185e87405bd89 AS runtime
 
 # Run unprivileged. The base images run as root by default.
 RUN addgroup -S app && adduser -S -G app app
