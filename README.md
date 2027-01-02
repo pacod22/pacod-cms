@@ -1,11 +1,17 @@
 # pacod-cms
 
+[![Release](https://img.shields.io/github/v/release/pacod22/pacod-cms?label=release)](https://github.com/pacod22/pacod-cms/releases/latest)
+
 An open-source content management system for editorial websites: articles, categories, authors and
 tags; standing pages; a shared image library; advertising bookings with an HTML5 banner builder;
 a link-in-bio page; PDFs of articles and whole journal issues; reader, advertising and crawler
 statistics; and multilingual content with a configurable original language.
 
 Java 25 · Spring Boot 4.1 · Thymeleaf · MongoDB · Maven
+
+**Status:** the badge shows the current official release. The eight pacod products and pacod-stack are
+released together, under one version number. They are before version 1.0: settings and interfaces may still
+change between releases. New work goes on the branch `development` ([how releases work](https://github.com/pacod22/pacod-stack#releases)).
 
 **One stack hosts many websites.** Each website has its own MongoDB database, its own folder of
 files and its own cache entries, and answers at the hosts it claims. People sign in to the studio
